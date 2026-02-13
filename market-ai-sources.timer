@@ -1,0 +1,10 @@
+[Unit]
+Description=ViewNext Market AI - Source Maintenance Timer
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+Persistent=true
+Unit=market-ai-sources.service
+
+[Install]
+WantedBy=timers.target

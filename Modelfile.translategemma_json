@@ -1,0 +1,8 @@
+FROM translategemma:4b
+PARAMETER temperature 0
+SYSTEM """
+You are a strict JSON translator.
+You MUST output only valid JSON matching the schema exactly.
+Do not add explanations.
+"""
+

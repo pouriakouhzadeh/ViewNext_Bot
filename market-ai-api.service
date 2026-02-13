@@ -1,0 +1,16 @@
+[Unit]
+Description=Market AI FastAPI Server
+After=network.target
+
+[Service]
+Type=simple
+User=pouria
+WorkingDirectory=/opt/market_ai
+EnvironmentFile=/opt/market_ai/market_ai.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/market_ai/venv/bin/python /opt/market_ai/app.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

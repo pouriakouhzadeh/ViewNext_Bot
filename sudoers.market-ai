@@ -1,0 +1,9 @@
+# Copy to: /etc/sudoers.d/market-ai
+# Then: sudo chmod 0440 /etc/sudoers.d/market-ai
+# Validate: sudo visudo -cf /etc/sudoers
+
+# Allow the market-ai services (running as user pouria) to manage xvpn without password.
+# IMPORTANT: No trailing commas at end of line.
+
+Defaults:pouria !requiretty
+pouria ALL=(root) NOPASSWD: /usr/bin/systemctl start xvpn.service, /usr/bin/systemctl stop xvpn.service, /usr/bin/systemctl restart xvpn.service

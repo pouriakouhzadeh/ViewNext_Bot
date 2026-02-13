@@ -1,0 +1,86 @@
+import logging
+import re
+from typing import Optional
+
+import requests
+
+from config import REQUEST_TIMEOUT
+
+logger = logging.getLogger(__name__)
+
+try:
+    from bs4 import BeautifulSoup  # type: ignore
+except Exception:  # pragma: no cover
+    BeautifulSoup = None  # type: ignore
+
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _clean_html(html: str) -> str:
+    """Extract readable text from HTML.
+
+    - If BeautifulSoup is available, use it.
+    - Otherwise fall back to a lightweight tag-stripper.
+    """
+    if not html:
+        return ""
+
+    if BeautifulSoup is not None:
+        try:
+            text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+            return re.sub(r"\s+", " ", text).strip()
+        except Exception:
+            pass
+
+    # Fallback: strip tags (less accurate but avoids crashing if bs4 isn't installed)
+    text = _TAG_RE.sub(" ", html)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def fetch_article_text(url: str, session: Optional[requests.Session] = None, timeout: Optional[float] = None) -> str:
+    """Fetch an article and return extracted plain text.
+
+    Strategy:
+    1) Try Jina reader (r.jina.ai/http(s)://...) for fast/clean extraction.
+    2) Fallback to direct fetch and HTML text extraction.
+
+    This function never raises on parsing errors; it returns "" on failure.
+    Network errors still raise requests exceptions so caller can retry.
+    """
+    sess = session or requests.Session()
+    t = timeout if timeout is not None else REQUEST_TIMEOUT
+
+    # 1) Jina reader (works for many sites)
+    try:
+        jina_url = "https://r.jina.ai/http://" + url.replace("https://", "").replace("http://", "")
+        r = sess.get(jina_url, timeout=t, headers={"User-Agent": "Mozilla/5.0"})
+        if r.ok and r.text:
+            text = r.text
+            # Jina output is already text; just normalize whitespace
+            text = re.sub(r"\s+", " ", text).strip()
+            if len(text) > 200:
+                return text
+    except Exception as e:
+        logger.debug("Jina fetch failed for %s: %s", url, e)
+
+    # 2) Direct fetch + parse
+    try:
+        r = sess.get(url, timeout=t, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        return _clean_html(r.text)
+    except Exception as e:
+        logger.warning("Article fetch failed | url=%s | err=%s", url, e)
+        return ""
+
+
+class ArticleParser:
+    """Backward-compatible wrapper.
+
+    Some older code imports `ArticleParser` and calls `extract_text()`.
+    """
+
+    @staticmethod
+    def extract_text(url: str, session: Optional[requests.Session] = None, timeout: Optional[float] = None) -> str:
+        return fetch_article_text(url=url, session=session, timeout=timeout)

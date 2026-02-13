@@ -1,0 +1,3 @@
+[1/8] Installing OS packages...
+Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+Ign:1 http://archive.ubuntu.com/ubuntu jammy InRelease

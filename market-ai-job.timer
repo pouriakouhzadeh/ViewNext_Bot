@@ -1,0 +1,12 @@
+[Unit]
+Description=Market AI Job Timer (every 45 minutes)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=45min
+AccuracySec=1min
+Unit=market-ai-job.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

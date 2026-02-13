@@ -1,0 +1,17 @@
+[Unit]
+Description=Market AI Job (fetch + analyze + update dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pouria
+WorkingDirectory=/opt/market_ai
+EnvironmentFile=/opt/market_ai/market_ai.env
+Environment=PYTHONUNBUFFERED=1
+# Job can be slow on CPU + filtered network
+TimeoutStartSec=3600
+ExecStart=/opt/market_ai/venv/bin/python /opt/market_ai/runner.py
+
+[Install]
+WantedBy=multi-user.target

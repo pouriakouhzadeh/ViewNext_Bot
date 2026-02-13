@@ -1,0 +1,15 @@
+[Unit]
+Description=Market AI Sources refresh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pouria
+WorkingDirectory=/opt/market_ai
+EnvironmentFile=/opt/market_ai/market_ai.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/market_ai/venv/bin/python /opt/market_ai/discover_sources.py
+
+[Install]
+WantedBy=multi-user.target

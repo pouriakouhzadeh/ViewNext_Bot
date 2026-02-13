@@ -1,0 +1,258 @@
+from robust_fetch import robust_get
+from __future__ import annotations
+
+import logging
+from datetime import datetime
+from typing import List, Dict
+
+import feedparser
+
+from config import (
+    KEYWORDS,
+    MAX_ITEMS_TOTAL,
+    MAX_RSS_ENTRIES_PER_FEED,
+    MAX_GDELT_ITEMS_PER_QUERY,
+    RSS_TIMEOUT,
+    REQUEST_TIMEOUT,
+    GDELT_QUERY_FUND,
+    GDELT_QUERY_TECH,
+    GDELT_TIMESPAN_FUND,
+    GDELT_TIMESPAN_TECH,
+)
+from http_client import get_session
+from sources_loader import load_sources, Source
+from gdelt_client import artlist
+
+log = logging.getLogger(__name__)
+
+
+def _match(text: str) -> bool:
+    t = (text or "").lower()
+    return any(k in t for k in KEYWORDS)
+
+
+def _normalize_item(item: dict) -> dict:
+    # Ensure expected keys exist
+    out = {
+        "title": (item.get("title") or "").strip(),
+        "url": (item.get("url") or "").strip(),
+        "source": item.get("source") or "",
+        "category": item.get("category") or "FUNDAMENTAL",
+        "domain": item.get("domain") or "",
+        "published": item.get("published") or None,
+        "fetched_at": datetime.utcnow().isoformat() + "Z",
+    }
+    return out
+
+
+def _fetch_rss(src: Source) -> list[dict]:
+    sess = get_session()
+    items: list[dict] = []
+
+    try:
+        resp = sess.get(src.url, timeout=RSS_TIMEOUT)
+        resp.raise_for_status()
+
+        raw = robust_get(resp.content)
+        if not raw:
+            return []
+
+        parsed = feedparser.parse(raw)
+
+        if getattr(parsed, "bozo", False):
+            ex = getattr(parsed, "bozo_exception", None)
+            log.warning(
+                "RSS parse warning (bozo) source=%s url=%s err=%r",
+                src.name,
+                src.url,
+                ex,
+            )
+
+        entries = getattr(parsed, "entries", []) or []
+        for e in entries[:MAX_RSS_ENTRIES_PER_FEED]:
+            title = (getattr(e, "title", "") or "").strip()
+            link = (getattr(e, "link", "") or "").strip()
+            summary = (getattr(e, "summary", "") or "").strip()
+            published = (
+                getattr(e, "published", None)
+                or getattr(e, "updated", None)
+                or None
+            )
+
+            if not link:
+                continue
+            if not (_match(title) or _match(summary)):
+                continue
+
+            items.append(
+                _normalize_item(
+                    {
+                        "title": title,
+                        "url": link,
+                        "source": f"rss:{src.name}",
+                        "category": src.category,
+                        "domain": src.domain,
+                        "published": published,
+                    }
+                )
+            )
+
+    except Exception as e:
+        log.error(
+            "FAILED to fetch RSS | name=%s | url=%s | reason=%r",
+            src.name,
+            src.url,
+            e,
+        )
+        return []
+
+    return items
+
+
+def _check_site_reachable(src: Source) -> bool:
+    """Try to open the site URL (HEAD/GET). Always logs the reason on failure."""
+
+    sess = get_session()
+    try:
+        r = sess.head(src.url, timeout=REQUEST_TIMEOUT, allow_redirects=True)
+        if r.status_code >= 400:
+            # Some sites block HEAD; try GET.
+            r = sess.get(src.url, timeout=REQUEST_TIMEOUT, allow_redirects=True)
+        r.raise_for_status()
+        return True
+    except Exception as e:
+        log.error("FAILED to open SITE | name=%s | url=%s | reason=%s", src.name, src.url, repr(e))
+        return False
+
+
+def _fetch_via_gdelt_domain(src: Source) -> list[dict]:
+    """Fetch articles for a SITE source using GDELT domain search.
+
+    This avoids fragile scraping and still provides good coverage.
+    """
+
+    # Always try opening the site to satisfy the user request (and log failures).
+    _check_site_reachable(src)
+
+    if not src.domain:
+        return []
+
+    if src.category == "TECHNICAL":
+        base_query = GDELT_QUERY_TECH
+        timespan = GDELT_TIMESPAN_TECH
+    else:
+        base_query = GDELT_QUERY_FUND
+        timespan = GDELT_TIMESPAN_FUND
+
+    q = f"({base_query}) domain:{src.domain} sourcelang:English"
+
+    try:
+        rows = artlist(q, timespan=timespan, maxrecords=MAX_GDELT_ITEMS_PER_QUERY)
+    except Exception as e:
+        log.error("FAILED to fetch GDELT domain | name=%s | domain=%s | reason=%s", src.name, src.domain, repr(e))
+        return []
+
+    items: list[dict] = []
+    for r in rows:
+        title = (r.get("title") or "").strip()
+        url = (r.get("url") or "").strip()
+        if not title or not url:
+            continue
+        if not _match(title):
+            # For domain-limited results, a title-only match is usually enough.
+            continue
+        items.append(
+            _normalize_item(
+                {
+                    "title": title,
+                    "url": url,
+                    "source": f"gdelt:{src.name}",
+                    "category": src.category,
+                    "domain": src.domain,
+                    "published": r.get("seendate"),
+                }
+            )
+        )
+
+    return items
+
+
+def _fetch_gdelt_global(category: str) -> list[dict]:
+    """Global GDELT fallback search (not limited to a single domain)."""
+
+    if category == "TECHNICAL":
+        q = f"{GDELT_QUERY_TECH} sourcelang:English"
+        timespan = GDELT_TIMESPAN_TECH
+    else:
+        q = f"{GDELT_QUERY_FUND} sourcelang:English"
+        timespan = GDELT_TIMESPAN_FUND
+
+    try:
+        rows = artlist(q, timespan=timespan, maxrecords=MAX_GDELT_ITEMS_PER_QUERY)
+    except Exception as e:
+        log.error("FAILED to fetch global GDELT | category=%s | reason=%s", category, repr(e))
+        return []
+
+    items: list[dict] = []
+    for r in rows:
+        title = (r.get("title") or "").strip()
+        url = (r.get("url") or "").strip()
+        domain = (r.get("domain") or "").strip()
+        if not title or not url:
+            continue
+        if not _match(title):
+            continue
+        items.append(
+            _normalize_item(
+                {
+                    "title": title,
+                    "url": url,
+                    "source": "gdelt:global",
+                    "category": category,
+                    "domain": domain,
+                    "published": r.get("seendate"),
+                }
+            )
+        )
+
+    return items
+
+
+def fetch_items() -> list[dict]:
+    """Fetch and merge items from all sources.
+
+    Returns:
+        A list of unique items, each with:
+          title, url, source, category, domain, published, fetched_at
+
+    Requirements:
+    - If opening a site/feed fails, the reason + site name is logged.
+    """
+
+    sources = load_sources()
+
+    all_items: list[dict] = []
+
+    # 1) File-driven sources
+    for src in sources:
+        if src.kind == "RSS":
+            all_items.extend(_fetch_rss(src))
+        elif src.kind == "SITE":
+            all_items.extend(_fetch_via_gdelt_domain(src))
+
+    # 2) Always add a global GDELT fallback to avoid empty datasets
+    all_items.extend(_fetch_gdelt_global("FUNDAMENTAL"))
+    all_items.extend(_fetch_gdelt_global("TECHNICAL"))
+
+    # Deduplicate by URL
+    seen = set()
+    uniq: list[dict] = []
+    for it in all_items:
+        u = it.get("url")
+        if not u or u in seen:
+            continue
+        seen.add(u)
+        uniq.append(it)
+
+    # Keep most recent-ish first (we don't always have a real timestamp, so just keep order)
+    return uniq[:MAX_ITEMS_TOTAL]

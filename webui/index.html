@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ViewNext • پیش‌بینی طلا (XAUUSD)</title>
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <img class="logo" src="icon.svg" alt="ViewNext" />
+        <div class="brandText">
+          <div class="brandName">ViewNext</div>
+          <div class="subtitle">پیش‌بینی هوشمند قیمت جهانی طلا (XAUUSD) • به‌روزرسانی داده‌ها هر ۵ دقیقه</div>
+        </div>
+      </div>
+      <div class="headerChips">
+        <div class="pill" id="connPill">وضعیت: ...</div>
+      </div>
+    </header>
+
+    <section class="topGrid">
+      <div class="card bigAction">
+        <div class="cardTitle">تصمیم پیشنهادی (۵ دقیقه آینده)</div>
+        <div class="action" id="actionText">...</div>
+        <div class="actionHint" id="actionHint">...</div>
+
+        <div class="actionStats">
+          <div class="stat">
+            <div class="statK">احتمال صعود</div>
+            <div class="statV" id="pUp">...</div>
+          </div>
+          <div class="stat">
+            <div class="statK">احتمال نزول</div>
+            <div class="statV" id="pDown">...</div>
+          </div>
+          <div class="stat">
+            <div class="statK">احتمال رِنج</div>
+            <div class="statV" id="pRange">...</div>
+          </div>
+          <div class="stat">
+            <div class="statK">سطح ریسک</div>
+            <div class="statV" id="riskLevel">...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pressureCard">
+        <div class="cardTitle">فشار خریداران / فروشندگان</div>
+        <div class="gaugeWrap">
+          <svg class="gaugeSvg" viewBox="0 0 200 120" aria-label="Buy vs Sell pressure">
+            <path class="gaugeArc" d="M20 100 A80 80 0 0 1 180 100" />
+            <line class="gaugeNeedle" id="needle" x1="100" y1="100" x2="100" y2="32" />
+            <circle class="gaugeHub" cx="100" cy="100" r="5" />
+          </svg>
+        </div>
+        <div class="gaugeNums">
+          <div class="gNum"><span class="muted">خرید:</span> <span id="buyPct">...</span></div>
+          <div class="gNum"><span class="muted">فروش:</span> <span id="sellPct">...</span></div>
+        </div>
+      </div>
+
+      <div class="card priceCard">
+        <div class="cardTitle">قیمت جهانی طلا (Stooq)</div>
+        <div class="priceMain" id="priceClose">...</div>
+        <div class="priceSub" id="priceTime">...</div>
+
+        <div class="hlRow">
+          <div class="hl">
+            <div class="hlK">بالاترین</div>
+            <div class="hlV" id="priceHigh">...</div>
+          </div>
+          <div class="hl">
+            <div class="hlK">پایین‌ترین</div>
+            <div class="hlV" id="priceLow">...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card botCard">
+        <div class="cardTitle">خروجی هوش خبر (News AI)</div>
+        <div class="kv">
+          <div class="k">نتیجه</div>
+          <div class="v" id="botLabel">...</div>
+        </div>
+        <div class="kv">
+          <div class="k">امتیاز</div>
+          <div class="v" id="botScore">...</div>
+        </div>
+        <div class="kv">
+          <div class="k">حالت ریسک</div>
+          <div class="v" id="botRisk">...</div>
+        </div>
+        <div class="reasons" id="botReasons"></div>
+      </div>
+    </section>
+
+    <section class="card indicatorsCard">
+      <div class="cardTitle">شاخص‌های تکنیکال و نمودارهای کوچک</div>
+      <div class="miniGrid">
+        <div class="mini">
+          <div class="miniK">روند بازار</div>
+          <div class="miniV" id="indTrend">...</div>
+        </div>
+        <div class="mini">
+          <div class="miniK">مومنتوم</div>
+          <div class="miniV" id="indMomentum">...</div>
+        </div>
+        <div class="mini">
+          <div class="miniK">RSI (14)</div>
+          <div class="miniV" id="indRSI">...</div>
+        </div>
+        <div class="mini">
+          <div class="miniK">سیگنال تکنیکال</div>
+          <div class="miniV" id="indSignal">...</div>
+        </div>
+      </div>
+
+      <div class="sparks">
+        <div class="spark">
+          <div class="sparkTitle">روند قیمت (۶۰ کندل)</div>
+          <canvas id="sparkPrice" width="320" height="70"></canvas>
+        </div>
+        <div class="spark">
+          <div class="sparkTitle">RSI (۶۰ مقدار)</div>
+          <canvas id="sparkRSI" width="320" height="70"></canvas>
+        </div>
+        <div class="spark">
+          <div class="sparkTitle">MACD هیستوگرام (۶۰ مقدار)</div>
+          <canvas id="sparkMACD" width="320" height="70"></canvas>
+        </div>
+      </div>
+
+      <div class="smallNote" id="indNote"></div>
+    </section>
+
+    <section class="card importantBox">
+      <div class="cardTitle">اخبار مهم</div>
+      <div class="importantList" id="importantList">
+        <div class="muted">...</div>
+      </div>
+    </section>
+
+    <section class="twoCol">
+      <div class="card">
+        <div class="cardTitle">خلاصه اخبار فاندامنتال</div>
+        <p class="paragraph" id="fundSummary">...</p>
+        <div class="divider"></div>
+        <div class="cardTitle small">تیترهای فاندامنتال</div>
+        <ul class="links" id="fundLinks"></ul>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">خلاصه اخبار تکنیکال</div>
+        <p class="paragraph" id="techSummary">...</p>
+        <div class="divider"></div>
+        <div class="cardTitle small">تیترهای تکنیکال</div>
+        <ul class="links" id="techLinks"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardTitle">جدول شاخص‌ها (خلاصه)</div>
+      <div class="tableWrap">
+        <table class="table" id="indTable"></table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footerGrid">
+        <div class="pill" id="lastUpdate">آخرین بروزرسانی: ...</div>
+        <div class="pill" id="serverTs">زمان سرور: ...</div>
+      </div>
+      <div class="muted footerNote">
+        این سامانه توسط ViewNext ساخته شده است و صرفاً ابزار کمکی برای تصمیم‌گیری است. مدیریت سرمایه و ریسک را جدی بگیرید.
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
+    </script>
+
+</body>
+</html>
