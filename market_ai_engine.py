@@ -296,6 +296,8 @@ def analyze_market(
     has_new: bool = True,
     variant_id: int = 0,
     time_budget_sec: float | None = None,
+    time_budget: float | None = None,
+    **kwargs,
 ) -> dict:
     """Main entry.
 
@@ -306,6 +308,9 @@ def analyze_market(
 
     Never raises.
     """
+    # Compatibility: some callers use time_budget instead of time_budget_sec
+    if time_budget_sec is None and time_budget is not None:
+        time_budget_sec = float(time_budget)
 
     t0 = time.time()
     ind_small = _indicators_for_prompt(indicators)
@@ -409,38 +414,65 @@ def analyze_market(
     }
 
     # --- stage 3: translate display fields ---
+    # NOTE:
+    # In real deployments the dedicated translate model may not be installed.
+    # Ollama commonly returns HTTP 404 for "model not found".
+    # We therefore try multiple models until one succeeds.
+
     local_models = list_local_models()
-    translate_model = OLLAMA_TRANSLATE_MODEL
-    if translate_model and local_models and translate_model not in local_models:
-        # try fallback
-        if OLLAMA_TRANSLATE_FALLBACK and OLLAMA_TRANSLATE_FALLBACK in local_models:
-            translate_model = OLLAMA_TRANSLATE_FALLBACK
-        else:
-            # keep original; call may still work if model is pulled with a tag
-            meta["warnings"].append("translate_model_not_found_locally")
+    primary_translate = (OLLAMA_TRANSLATE_MODEL or "").strip()
+    fallback_translate = (OLLAMA_TRANSLATE_FALLBACK or "").strip()
+
+    if primary_translate and local_models and primary_translate not in local_models:
+        meta["warnings"].append("translate_model_not_found_locally")
+
+    # Build a robust list of candidate translation models.
+    # Order: primary translate model, then fallback, then models that responded in this run.
+    cand_models: list[str] = []
+    for m in [primary_translate, fallback_translate] + used_models + OLLAMA_ANALYST_MODELS:
+        m = (m or "").strip()
+        if not m:
+            continue
+        if m not in cand_models:
+            cand_models.append(m)
 
     tr_prompt = build_translate_prompt(english=final_en_norm, max_titles=HEADLINE_TRANSLATE_MAX)
-    tr_obj, tr_res = generate_json(
-        model=translate_model,
-        prompt=tr_prompt,
-        temperature=0.05,
-        top_p=0.9,
-        timeout=max(8.0, (per_call_timeout or 18.0)),
-    )
-    meta["models"].append({"stage": "translate", "model": translate_model, "ok": bool(tr_obj), "err": tr_res.error, "sec": tr_res.elapsed_sec})
+
+    tr_obj = None
+    tr_used_model = ""
+    tr_last_err = None
+    for m in cand_models[:5]:
+        obj, res = generate_json(
+            model=m,
+            prompt=tr_prompt,
+            temperature=0.05,
+            top_p=0.9,
+            # give translate a bit more time than an analyst call (still bounded)
+            timeout=max(12.0, float(per_call_timeout or 22.0)),
+        )
+        meta["models"].append({"stage": "translate", "model": m, "ok": bool(obj), "err": res.error, "sec": res.elapsed_sec})
+        if obj and isinstance(obj, dict):
+            tr_obj = obj
+            tr_used_model = m
+            break
+        tr_last_err = res.error
+
+    if not tr_obj:
+        meta["translate_error"] = (str(tr_last_err) or "")[:240]
 
     persian: dict[str, Any] = {}
     if tr_obj and isinstance(tr_obj, dict):
         persian = tr_obj
     else:
         meta["warnings"].append("translate_failed")
+        # IMPORTANT: even if translation fails, populate headline arrays so UI isn't empty.
         persian = {
             "fundamental_summary_fa": "".join(["خلاصه فاندامنتال: ", (final_en_norm.get("fundamental_summary_en") or "")[:600]]),
             "technical_summary_fa": "".join(["خلاصه تکنیکال: ", (final_en_norm.get("technical_summary_en") or "")[:600]]),
             "reasons_fa": [],
             "important_fa": [],
-            "fund_headlines_fa": [],
-            "tech_headlines_fa": [],
+            "fund_headlines_fa": (final_en_norm.get("headline_titles") or {}).get("fund") or [],
+            "tech_headlines_fa": (final_en_norm.get("headline_titles") or {}).get("tech") or [],
             "levels_fa": {"bias_fa": "", "note_fa": ""},
         }
 
@@ -486,6 +518,8 @@ def analyze_market(
 
     meta["elapsed_sec"] = time.time() - t0
     meta["models_used"] = used_models
+    if tr_used_model:
+        meta["translate_model"] = tr_used_model
     meta["fingerprint"] = _hash_text(str(final_en_norm.get("score")) + str(final_en_norm.get("fundamental_summary_en"))[:200])
 
     return {

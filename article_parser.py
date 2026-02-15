@@ -55,11 +55,16 @@ def _extract_text_from_html(html: str) -> str:
     return txt
 
 
-def fetch_article_text(url: str, *, timeout: Optional[float] = None) -> str:
+def fetch_article_text(
+    url: str,
+    *,
+    session=None,
+    timeout: Optional[float] = None,
+) -> str:
     """Return a best-effort plain-text article body."""
 
     timeout = float(timeout or REQUEST_TIMEOUT)
-    sess = get_session()
+    sess = session or get_session()
 
     # 1) Jina
     try:
@@ -102,9 +107,13 @@ class ArticleParser:
     def __init__(self, session=None):
         self.session = session
 
-    def extract_text(self, url: str, *, timeout: float = None) -> str:
-        return fetch_article_text(url, session=self.session, timeout=timeout)
-
+    # Many callers historically used ArticleParser.extract_text(url) as a static call.
+    # Keep that working.
     @staticmethod
     def extract_text_static(url: str, *, timeout: float = None) -> str:
+        return fetch_article_text(url, session=None, timeout=timeout)
+
+    @staticmethod
+    def extract_text(url: str, *, timeout: float = None) -> str:
+        """Compatibility: allow ArticleParser.extract_text(url) and parser.extract_text(url)."""
         return fetch_article_text(url, session=None, timeout=timeout)

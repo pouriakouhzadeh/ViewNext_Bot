@@ -180,6 +180,14 @@ class VPNManager:
                 )
             return self.is_active()
 
+    def ensure_vpn(self, on: bool = True, **kwargs):
+        """Backward-compatible alias used by some modules.
+
+        Older code calls vpn.ensure_vpn(on=True/False, ...).
+        We delegate to ensure(desired_on=on, ...).
+        """
+        return self.ensure(desired_on=bool(on), **kwargs)
+
         # desired_on == False
         if self.is_active():
             self.stop()

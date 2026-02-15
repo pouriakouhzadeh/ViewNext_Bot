@@ -1,19 +1,7 @@
-# CATEGORY|KIND|NAME|URL
-#
-# CATEGORY:
-#   FUNDAMENTAL  -> macro / geopolitics / central banks / mining supply-demand
-#   TECHNICAL    -> chart/TA oriented sources
-#
-# KIND:
-#   RSS  -> URL is an RSS/Atom feed (fetched directly)
-#   SITE -> URL is a normal website (we still TRY to open it and log failures,
-#           but we FETCH articles using GDELT domain search to avoid fragile scraping)
-#
-# You can add new lines anytime. The job runs every 5 minutes.
+# format: CATEGORY|KIND|NAME|URL
+# KIND: RSS or SITE
+# Keep this file UTF-8.
 
-# -------------------------
-# FUNDAMENTAL (RSS)
-# -------------------------
 FUNDAMENTAL|RSS|World Gold Council|https://www.gold.org/rss.xml
 FUNDAMENTAL|RSS|Kitco News|https://news.kitco.com/rss/kitconewsfeed.xml
 FUNDAMENTAL|RSS|Bloomberg Markets|https://feeds.bloomberg.com/markets/news.rss
@@ -22,121 +10,52 @@ FUNDAMENTAL|RSS|CNBC Investing|https://www.cnbc.com/id/15839069/device/rss/rss.h
 FUNDAMENTAL|RSS|CNBC Economy|https://www.cnbc.com/id/20910258/device/rss/rss.html
 FUNDAMENTAL|RSS|CNBC World News|https://www.cnbc.com/id/100727362/device/rss/rss.html
 FUNDAMENTAL|RSS|Mining.com|https://www.mining.com/feed/
-FUNDAMENTAL|RSS|Investing.com Commodities|https://www.investing.com/rss/news_25.rss
+FUNDAMENTAL|RSS|Mining Weekly|https://www.miningweekly.com/rss
+FUNDAMENTAL|RSS|Investing.com Commodities News|https://www.investing.com/rss/news_25.rss
+FUNDAMENTAL|RSS|Trading Economics - Commodities|https://tradingeconomics.com/rss/commodities
 FUNDAMENTAL|RSS|ActionForex Action Insight|https://www.actionforex.com/category/action-insight/feed/
-FUNDAMENTAL|RSS|FXStreet Gold News|https://www.fxstreet.com/rss/news/category/gold-news
+FUNDAMENTAL|RSS|ForexLive|https://www.forexlive.com/feed/
 FUNDAMENTAL|RSS|Financial Times Markets|https://www.ft.com/markets?format=rss
+FUNDAMENTAL|RSS|MarketWatch - Top Stories|https://feeds.marketwatch.com/marketwatch/topstories/
+FUNDAMENTAL|RSS|The Economist - Finance & Economics|https://www.economist.com/finance-and-economics/rss.xml
+FUNDAMENTAL|RSS|AP News|https://apnews.com/hub/ap-top-news?output=rss
+FUNDAMENTAL|RSS|The Guardian Business|https://www.theguardian.com/business/rss
+FUNDAMENTAL|RSS|BBC Business|https://feeds.bbci.co.uk/news/business/rss.xml
 
-# -------------------------
-# TECHNICAL (RSS)
-# -------------------------
-TECHNICAL|RSS|MarketPulse|https://www.marketpulse.com/feed/
-TECHNICAL|RSS|ActionForex Technical Analysis|https://www.actionforex.com/category/technical-analysis/feed/
+TECHNICAL|RSS|FXStreet Gold News|https://www.fxstreet.com/rss/news/category/gold-news
+TECHNICAL|RSS|FXStreet Analysis|https://www.fxstreet.com/analysis/feed
+TECHNICAL|RSS|FXStreet Analysis - Gold tag|https://www.fxstreet.com/analysis/rss?tag=Gold
 TECHNICAL|RSS|DailyForex Technical Analysis|https://www.dailyforex.com/rss/technicalanalysis.xml
 TECHNICAL|RSS|DailyForex Fundamental Analysis|https://www.dailyforex.com/rss/fundamentalanalysis.xml
-TECHNICAL|RSS|ForexLive|https://www.forexlive.com/feed/
-TECHNICAL|RSS|FXStreet Analysis|https://www.fxstreet.com/analysis/feed
-TECHNICAL|RSS|FXStreet Gold Analysis Tag|https://www.fxstreet.com/analysis/rss?tag=Gold
-TECHNICAL|RSS|Trading Economics - Commodities|https://tradingeconomics.com/rss/commodities
+TECHNICAL|RSS|ActionForex Technical Analysis|https://www.actionforex.com/category/technical-analysis/feed/
+TECHNICAL|RSS|IG DailyFX Markets|https://www.dailyfx.com/feeds/market-news
+TECHNICAL|RSS|IG DailyFX Technical Analysis|https://www.dailyfx.com/feeds/technical-analysis
+TECHNICAL|RSS|Barchart - Commodities|https://www.barchart.com/rss/commodities
+TECHNICAL|RSS|Investing.com - Technical Analysis|https://www.investing.com/rss/analysis.rss
+TECHNICAL|RSS|MarketPulse|https://www.marketpulse.com/feed/
 
-# -------------------------
-# FUNDAMENTAL (SITES)
-# -------------------------
-FUNDAMENTAL|SITE|Reuters|https://www.reuters.com/
-FUNDAMENTAL|SITE|Bloomberg|https://www.bloomberg.com/
-FUNDAMENTAL|SITE|CNBC|https://www.cnbc.com/
-FUNDAMENTAL|SITE|Financial Times|https://www.ft.com/
-FUNDAMENTAL|SITE|Wall Street Journal|https://www.wsj.com/
-FUNDAMENTAL|SITE|MarketWatch|https://www.marketwatch.com/
-FUNDAMENTAL|SITE|The Economist|https://www.economist.com/
-FUNDAMENTAL|SITE|Nikkei Asia|https://asia.nikkei.com/
-FUNDAMENTAL|SITE|Business Insider|https://www.businessinsider.com/
-FUNDAMENTAL|SITE|Yahoo Finance|https://finance.yahoo.com/
-FUNDAMENTAL|SITE|Investing.com|https://www.investing.com/
-FUNDAMENTAL|SITE|Kitco|https://www.kitco.com/
-FUNDAMENTAL|SITE|World Gold Council|https://www.gold.org/
-FUNDAMENTAL|SITE|Mining.com|https://www.mining.com/
-FUNDAMENTAL|SITE|Mining Weekly|https://www.miningweekly.com/
-FUNDAMENTAL|SITE|Northern Miner|https://www.northernminer.com/
-FUNDAMENTAL|SITE|S&P Global|https://www.spglobal.com/
-FUNDAMENTAL|SITE|CME Group|https://www.cmegroup.com/
+MACRO|SITE|Federal Reserve|https://www.federalreserve.gov/
+MACRO|SITE|ECB|https://www.ecb.europa.eu/
+MACRO|SITE|Bank of England|https://www.bankofengland.co.uk/
+MACRO|SITE|Bank of Japan|https://www.boj.or.jp/en/
+MACRO|SITE|IMF|https://www.imf.org/
+MACRO|SITE|World Bank|https://www.worldbank.org/
+MACRO|SITE|BIS|https://www.bis.org/
+MACRO|SITE|US BLS (CPI)|https://www.bls.gov/
+MACRO|SITE|US BEA (PCE/GDP)|https://www.bea.gov/
+MACRO|SITE|US Treasury|https://home.treasury.gov/
+
 FUNDAMENTAL|SITE|LBMA|https://www.lbma.org.uk/
-FUNDAMENTAL|SITE|IMF|https://www.imf.org/
-FUNDAMENTAL|SITE|World Bank|https://www.worldbank.org/
-FUNDAMENTAL|SITE|BIS|https://www.bis.org/
-FUNDAMENTAL|SITE|Federal Reserve|https://www.federalreserve.gov/
-FUNDAMENTAL|SITE|ECB|https://www.ecb.europa.eu/
-FUNDAMENTAL|SITE|Bank of England|https://www.bankofengland.co.uk/
-FUNDAMENTAL|SITE|Bank of Japan|https://www.boj.or.jp/en/
-FUNDAMENTAL|SITE|US BLS (CPI)|https://www.bls.gov/
-FUNDAMENTAL|SITE|US BEA (PCE/GDP)|https://www.bea.gov/
-FUNDAMENTAL|SITE|US Treasury|https://home.treasury.gov/
-FUNDAMENTAL|SITE|Trading Economics|https://tradingeconomics.com/
-FUNDAMENTAL|SITE|Investopedia|https://www.investopedia.com/
-FUNDAMENTAL|SITE|The Conversation|https://theconversation.com/
-FUNDAMENTAL|SITE|Al Jazeera Economy|https://www.aljazeera.com/economy/
-FUNDAMENTAL|SITE|BBC Business|https://www.bbc.com/news/business
-FUNDAMENTAL|SITE|The Guardian Business|https://www.theguardian.com/business
-FUNDAMENTAL|SITE|AP News|https://apnews.com/
-FUNDAMENTAL|SITE|Financial Post|https://financialpost.com/
-FUNDAMENTAL|SITE|The Globe and Mail|https://www.theglobeandmail.com/
-FUNDAMENTAL|SITE|Australian Financial Review|https://www.afr.com/
-FUNDAMENTAL|SITE|Times of India Business|https://timesofindia.indiatimes.com/business
-FUNDAMENTAL|SITE|China Daily Business|https://www.chinadaily.com.cn/business/
-FUNDAMENTAL|SITE|South China Morning Post|https://www.scmp.com/
-
-# -------------------------
-# TECHNICAL (SITES)
-# -------------------------
-TECHNICAL|SITE|FXStreet|https://www.fxstreet.com/
-TECHNICAL|SITE|DailyForex|https://www.dailyforex.com/
-TECHNICAL|SITE|ActionForex|https://www.actionforex.com/
-TECHNICAL|SITE|MarketPulse|https://www.marketpulse.com/
-TECHNICAL|SITE|ForexLive|https://www.forexlive.com/
-TECHNICAL|SITE|Investing.com Analysis|https://www.investing.com/analysis/
-TECHNICAL|SITE|TradingView Ideas|https://www.tradingview.com/ideas/
-TECHNICAL|SITE|IG Market Analysis|https://www.ig.com/en/market-analysis
-TECHNICAL|SITE|OANDA Newsfeed|https://www.oanda.com/newsfeed/
-TECHNICAL|SITE|Barchart|https://www.barchart.com/
-TECHNICAL|SITE|Seeking Alpha|https://seekingalpha.com/
-TECHNICAL|SITE|StockCharts|https://stockcharts.com/
-TECHNICAL|SITE|InvestingCube|https://www.investingcube.com/
-
-# -------------------------
-# (Optional) Persian / Regional (SITES)
-# -------------------------
-FUNDAMENTAL|SITE|TGJU|https://www.tgju.org/
-FUNDAMENTAL|SITE|Eghtesad News|https://www.eghtesadnews.com/
-FUNDAMENTAL|SITE|Donya-e Eqtesad|https://donya-e-eqtesad.com/
-FUNDAMENTAL|SITE|Tasnim Economy|https://www.tasnimnews.com/fa/economy
-FUNDAMENTAL|SITE|IRNA Economy|https://www.irna.ir/service/economy
-
-# -------------------------
-# Extra commodities/metals focused sources (SITES)
-# -------------------------
-FUNDAMENTAL|SITE|BullionVault|https://www.bullionvault.com/
+FUNDAMENTAL|SITE|CME Group Metals|https://www.cmegroup.com/markets/metals.html
+FUNDAMENTAL|SITE|S&P Global|https://www.spglobal.com/
+FUNDAMENTAL|SITE|Reuters Commodities|https://www.reuters.com/markets/commodities/
+FUNDAMENTAL|SITE|Yahoo Finance Commodities|https://finance.yahoo.com/commodities/
 FUNDAMENTAL|SITE|GoldPrice.org|https://www.goldprice.org/
-FUNDAMENTAL|SITE|GoldSeek|https://www.goldseek.com/
+FUNDAMENTAL|SITE|BullionVault|https://www.bullionvault.com/
 FUNDAMENTAL|SITE|Gold.org - GoldHub|https://www.gold.org/goldhub
-FUNDAMENTAL|SITE|World Gold Council - Research|https://www.gold.org/goldhub/research
-FUNDAMENTAL|SITE|Mining Technology|https://www.mining-technology.com/
-FUNDAMENTAL|SITE|Kitco Commentaries|https://www.kitco.com/commentaries
-FUNDAMENTAL|SITE|Kitco Market News|https://www.kitco.com/news
-FUNDAMENTAL|SITE|FX Empire Commodities|https://www.fxempire.com/forecasts/commodity
-FUNDAMENTAL|SITE|FX Empire Gold|https://www.fxempire.com/commodities/gold
-FUNDAMENTAL|SITE|Investing.com Commodities|https://www.investing.com/commodities/
-FUNDAMENTAL|SITE|Trading Economics - Gold|https://tradingeconomics.com/commodity/gold
-FUNDAMENTAL|SITE|CFTC|https://www.cftc.gov/
-FUNDAMENTAL|SITE|ICE Futures|https://www.theice.com/
-FUNDAMENTAL|SITE|LME|https://www.lme.com/
-FUNDAMENTAL|SITE|USGS|https://www.usgs.gov/
 
-# -------------------------
-# Extra technical-analysis sources (SITES)
-# -------------------------
-TECHNICAL|SITE|FX Empire Technicals|https://www.fxempire.com/forecasts
-TECHNICAL|SITE|Investing.com Technical|https://www.investing.com/analysis/technical-analysis
-TECHNICAL|SITE|Forex.com Market Analysis|https://www.forex.com/en/market-analysis/latest-research/
-TECHNICAL|SITE|CMC Markets Insights|https://www.cmcmarkets.com/en/insights
-TECHNICAL|SITE|Pepperstone Market Analysis|https://pepperstone.com/en/market-analysis/
-TECHNICAL|SITE|IG DailyFX (Markets)|https://www.ig.com/en/market-analysis/forex
+FUNDAMENTAL|SITE|TGJU (Iran)|https://www.tgju.org/
+FUNDAMENTAL|SITE|IRNA Economy (Iran)|https://www.irna.ir/service/economy
+FUNDAMENTAL|SITE|Tasnim Economy (Iran)|https://www.tasnimnews.com/fa/economy
+FUNDAMENTAL|SITE|Donya-e Eqtesad (Iran)|https://donya-e-eqtesad.com/
+FUNDAMENTAL|SITE|Eghtesad News (Iran)|https://www.eghtesadnews.com/

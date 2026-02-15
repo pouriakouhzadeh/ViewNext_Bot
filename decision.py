@@ -1,6 +1,6 @@
 from config import RISK_TRIGGER_CONF, NOT_BAND, BUY_THRESHOLD, SELL_THRESHOLD
 
-def decide(llm_json: dict) -> dict:
+def decide(*, llm_json: dict, price: dict | None = None, indicators: dict | None = None, **kwargs) -> dict:
     score = float(llm_json.get("score", 0.0))
     risk_mode = bool(llm_json.get("risk_mode", False))
     risk_conf = float(llm_json.get("risk_confidence", 0.0))

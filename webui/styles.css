@@ -250,3 +250,6 @@ canvas{width:100%;height:70px}
 .action.sell{color:var(--bad)}
 .action.wait{color:var(--warn)}
 .action.dont{color:var(--info)}
+
+/* Ensure sparkline canvases have measurable size (prevents blank charts on some browsers) */
+.spark canvas{width:100%;height:70px;display:block;}

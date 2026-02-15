@@ -395,6 +395,7 @@ def run_once(force: bool = False) -> dict:
         price=price,
         prev_context=prev_context,
         has_new=has_new,
+        time_budget_sec=time_budget,
     )
 
     en = analysis.get("english") or {}
@@ -405,8 +406,13 @@ def run_once(force: bool = False) -> dict:
     bot = decide(price=price if price.get("ok") else {}, indicators=indicators if indicators.get("ok") else {}, llm_json=en)
 
     # Build headlines lists with URLs. We pair by index so translated titles keep URLs.
+    # If translation failed, fall back to English titles so the UI isn't empty.
     fund_titles_fa: List[str] = fa.get("fund_headlines_fa") or []
     tech_titles_fa: List[str] = fa.get("tech_headlines_fa") or []
+    if not fund_titles_fa:
+        fund_titles_fa = (en.get("headline_titles") or {}).get("fund") or []
+    if not tech_titles_fa:
+        tech_titles_fa = (en.get("headline_titles") or {}).get("tech") or []
 
     fund_headlines: List[dict] = []
     for i, t in enumerate(fund_titles_fa[:MAX_IMPORTANT_HEADLINES]):

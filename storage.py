@@ -285,24 +285,52 @@ def save_signal(d: dict) -> str:
         raise
 
 
-def save_dashboard(ts: str, payload: dict) -> None:
+def save_dashboard(payload, conn=None):
     """
-    Save dashboard JSON payload.
+    Save dashboard snapshot.
+    If conn is not provided, a new sqlite connection will be created.
     """
+
+    import sqlite3
+    import json
+    from config import DB_PATH  # اگر اسم متفاوت است همان را بگذار
+
+    close_after = False
+
+    if conn is None:
+        conn = sqlite3.connect(DB_PATH)
+        close_after = True
+
     try:
-        con = _connect()
-        cur = con.cursor()
+        cur = conn.cursor()
+
+        # اگر جدول وجود نداشت بساز
         cur.execute(
             """
-            INSERT OR REPLACE INTO dashboard(ts, payload)
-            VALUES(?,?)
-            """,
-            (ts, _dumps(payload)),
+            CREATE TABLE IF NOT EXISTS dashboards (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT,
+                payload_json TEXT
+            )
+            """
         )
-        con.commit()
-        con.close()
-    except Exception:
-        log.exception("Failed to save dashboard payload")
+
+        cur.execute(
+            """
+            INSERT INTO dashboards (timestamp, payload_json)
+            VALUES (?, ?)
+            """,
+            (
+                payload.get("timestamp"),
+                json.dumps(payload, ensure_ascii=False),
+            ),
+        )
+
+        conn.commit()
+
+    finally:
+        if close_after:
+            conn.close()
 
 
 # ----------------------------
@@ -485,11 +513,15 @@ def link_run_news(ts: str, items: list[dict], *, new_urls: set[str] | None = Non
         log.exception("link_run_news failed")
 
 
-def get_previous_run_context() -> dict | None:
+def get_previous_run_context(days: int = 3, lookback_hours: int | None = None) -> dict | None:
     """Return the latest run context (runs table) plus URLs list.
 
     Used to keep the next analysis coherent.
     """
+    # Ensure DB schema exists before reading
+    init_db()
+    if lookback_hours is None:
+        lookback_hours = max(1, int(days) * 24)
 
     try:
         con = _connect()
